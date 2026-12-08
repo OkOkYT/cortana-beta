@@ -1,8 +1,7 @@
-<p align="center">
-  <img src="assets/cortana-light.png" alt="Cortana Beta logo" width="160">
-</p>
-
-# Cortana Beta
+<h1 align="center">
+  <img src="assets/cortana-light.png" alt="Cortana Beta logo" width="160"><br>
+  Cortana Beta
+</h1>
 
 Cortana Beta is a Windows 10 desktop assistant. It connects to
 Microsoft and Bing services: sign-in through the Windows account picker, Microsoft To Do tasks,
