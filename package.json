@@ -44,7 +44,9 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Cortana-setup.${ext}"
+      "artifactName": "Cortana-setup.${ext}",
+      "include": "wizardinstaller/installer.nsh",
+      "runAfterFinish": false
     }
   },
   "devDependencies": {
