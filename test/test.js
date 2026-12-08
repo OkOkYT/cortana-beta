@@ -16,6 +16,7 @@ test('all app entry points exist', () => {
     'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
     'vite/vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
     'azure/README.md', 'azure/app-registration.json', 'azure/manifest.json',
+    '.gemini/settings.json', '.gemini/README.md',
   ];
   for (const file of required) {
     assert.ok(fs.existsSync(path.join(root, file)), `${file} is missing`);
@@ -55,6 +56,16 @@ test('Azure registration matches the app client ID', () => {
   assert.match(auth, new RegExp(config.applicationId));
   assert.ok(config.redirectUris.some((uri) => uri.includes(config.applicationId)));
   assert.ok(config.publicClient && config.allowPublicClientFlows);
+});
+
+test('Gemini settings are used by the assistant', () => {
+  const settings = JSON.parse(read('.gemini/settings.json'));
+  const source = read('service/assistant.js');
+  assert.match(source, /['"]\.gemini['"],\s*['"]settings\.json['"]/);
+  assert.match(source, /geminiConfig\.baseUrl/);
+  assert.match(source, /geminiConfig\.model/);
+  assert.match(source, /geminiConfig\.timeoutMs/);
+  assert.match(settings.baseUrl, /^https:\/\//);
 });
 
 test('Vite builds all three app pages', () => {

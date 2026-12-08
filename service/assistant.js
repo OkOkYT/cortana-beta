@@ -1,5 +1,7 @@
 
 const { ipcMain } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
 const auth = require('../account/auth');
 const { getWeather } = require('./weather');
 const { openApp } = require('./open-app');
@@ -31,8 +33,10 @@ ipcMain.handle('send-email', async (_event, payload) => {
 
 
 
-const GEMINI_URL =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+const geminiConfig = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', '.gemini', 'settings.json'), 'utf8')
+);
+const GEMINI_URL = `${geminiConfig.baseUrl.replace(/\/$/, '')}/models/${geminiConfig.model}:generateContent`;
 const MAX_TOOL_ROUNDS = 5;
 const MAX_HISTORY = 40;
 
@@ -483,14 +487,14 @@ ipcMain.handle('transcribe-audio', async (_event, payload) => {
 
   try {
     const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+      GEMINI_URL,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-goog-api-key': ASSIST_API_KEY,
         },
-        signal: AbortSignal.timeout(60000),
+        signal: AbortSignal.timeout(geminiConfig.timeoutMs),
         body: JSON.stringify({
           contents: [
             {
