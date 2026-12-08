@@ -16,6 +16,36 @@
   ],
   "author": "",
   "license": "MIT",
+  "build": {
+    "appId": "Microsoft.CortanaBeta",
+    "productName": "Cortana Beta",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "dist/**/*",
+      "account/**/*",
+      "service/**/*",
+      "voice-bar/**/*",
+      "win32/**/*",
+      "assets/**/*",
+      ".gemini/settings.json",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/cortana.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "concurrently": "^10.1.0",
