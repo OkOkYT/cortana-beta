@@ -70,6 +70,7 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 | `main.js` | Electron app, windows, tray, wake word, IPC wiring |
 | `preload.js`, `renderer.js`, `index.html`, `styles.css` | Main window UI |
 | `account/auth.js` | Sign-in, Graph mail, To Do and calendar calls |
+| `azure/` | Local copy of the Entra ID app registration and manifest |
 | `service/assistant.js` | Gemini assistant, tools and transcription IPC |
 | `service/bing.js` | Bing web, image and news search |
 | `service/weather.js` | Current weather from wttr.in |

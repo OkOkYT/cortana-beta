@@ -1,0 +1,24 @@
+{
+  "name": "Cortana Beta",
+  "applicationId": "19535bda-ac54-4e6e-bc3d-81169d6e1862",
+  "objectId": "fef40ee1-bb6d-4102-b110-15ef532e507d",
+  "tenantId": "5312d455-fc40-4942-9f0f-c77251835cdd",
+  "signInAudience": "AzureADandPersonalMicrosoftAccount",
+  "publicClient": true,
+  "allowPublicClientFlows": true,
+  "redirectUris": [
+    "http://localhost:3000",
+    "ms-appx-web://Microsoft.AAD.BrokerPlugin/19535bda-ac54-4e6e-bc3d-81169d6e1862"
+  ],
+  "scopesRequestedByApp": [
+    "openid",
+    "profile",
+    "offline_access",
+    "User.Read",
+    "Mail.Send",
+    "Tasks.ReadWrite",
+    "Calendars.Read"
+  ],
+  "personalAccountTenantId": "9188040d-6c67-4c5b-b112-36a304b66dad",
+  "notes": "No client secret is used. Sign-in goes through the Windows broker (WAM)."
+}

@@ -15,6 +15,7 @@ test('all app entry points exist', () => {
     'tray/tray-menu.html', 'tray/tray-menu.js', 'tray/tray-preload.js',
     'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
     'vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
+    'azure/README.md', 'azure/app-registration.json', 'azure/manifest.json',
   ];
   for (const file of required) {
     assert.ok(fs.existsSync(path.join(root, file)), `${file} is missing`);
@@ -46,6 +47,14 @@ test('Gemini key is read from the environment, not embedded in source', () => {
   assert.match(source, /process\.env\.GEMINI_API_KEY/);
   assert.doesNotMatch(source, /AQ\.Ab8RN6I[A-Za-z0-9_-]+/);
   assert.match(read('.gitignore'), /config\.local\.json/);
+});
+
+test('Azure registration matches the app client ID', () => {
+  const config = JSON.parse(read('azure/app-registration.json'));
+  const auth = read('account/auth.js');
+  assert.match(auth, new RegExp(config.applicationId));
+  assert.ok(config.redirectUris.some((uri) => uri.includes(config.applicationId)));
+  assert.ok(config.publicClient && config.allowPublicClientFlows);
 });
 
 test('Vite builds all three app pages', () => {
