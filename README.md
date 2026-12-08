@@ -77,7 +77,7 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 
 | Path | Purpose |
 | --- | --- |
-| `main.js` | Electron app, windows, tray, wake word, IPC wiring |
+| `main.js` | Electron app, windows, native Win32 tray menu, wake word, IPC wiring |
 | `preload.js`, `renderer.js`, `index.html`, `styles.css` | Main window UI |
 | `account/auth.js` | Sign-in, Graph mail, To Do and calendar calls |
 | `azure/` | Local copy of the Entra ID app registration and manifest |
@@ -85,7 +85,6 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 | `service/bing.js` | Bing web, image and news search |
 | `service/weather.js` | Current weather from wttr.in |
 | `service/open-app.js` | Opening Windows apps, sites and URIs |
-| `tray/` | Classic tray menu page and preload |
 | `voice-bar/` | Compact "Hey Cortana" voice bar |
 | `assets/` | Icons and service logos |
 | `.github/workflows/ci.yml` | Tests, typecheck, build and entry-point verification |

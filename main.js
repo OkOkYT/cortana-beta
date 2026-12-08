@@ -63,14 +63,6 @@ function showMainWindow() {
 
 
 
-const TRAY_MENU_SHADOW = 5;
-const TRAY_MENU_WIDTH = 170 + TRAY_MENU_SHADOW;
-const TRAY_MENU_HEIGHT = 4 * 22 + 9 + 4 + 2 + TRAY_MENU_SHADOW;
-let trayMenuWindow = null;
-
-
-
-
 const DWMWA_TRANSITIONS_FORCEDISABLED = 3;
 let dwmSetWindowAttribute;
 
@@ -91,62 +83,49 @@ function disableWindowAnimations(win) {
   }
 }
 
-function createTrayMenuWindow() {
-  trayMenuWindow = new BrowserWindow({
-    width: TRAY_MENU_WIDTH,
-    height: TRAY_MENU_HEIGHT,
-    useContentSize: true,
-    show: false,
-    frame: false,
-    transparent: true,
-    hasShadow: false,
-    roundedCorners: false, 
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    backgroundColor: '#00000000',
-    webPreferences: {
-      preload: path.join(__dirname, 'tray', 'tray-preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      devTools: false,
-    },
-  });
-  disableWindowAnimations(trayMenuWindow);
-  loadPage(trayMenuWindow, 'tray', 'tray-menu.html');
-  trayMenuWindow.on('blur', () => trayMenuWindow?.hide());
-  trayMenuWindow.on('closed', () => {
-    trayMenuWindow = null;
-  });
+const MF_STRING = 0x00000000;
+const MF_SEPARATOR = 0x00000800;
+const MF_DEFAULT = 0x00001000;
+const TPM_RETURNCMD = 0x0100;
+const TPM_NONOTIFY = 0x0080;
+const TPM_RIGHTBUTTON = 0x0002;
+const WM_NULL = 0x0000;
+
+const TRAY_MENU_ITEMS = [
+  { id: 1, label: 'Open Cortana', action: 'open', isDefault: true },
+  { id: 2, label: 'Talk to Cortana', action: 'talk' },
+  { id: 3, label: 'Settings', action: 'settings' },
+  { id: 0, separator: true },
+  { id: 4, label: 'Quit Cortana', action: 'quit' },
+];
+
+let user32MenuApi = null;
+
+function getUser32MenuApi() {
+  if (user32MenuApi || process.platform !== 'win32') return user32MenuApi;
+  const koffi = require('koffi');
+  const user32 = koffi.load('user32.dll');
+  const POINT = koffi.struct('POINT', { x: 'long', y: 'long' });
+  user32MenuApi = {
+    createPopupMenu: user32.func('void *CreatePopupMenu()'),
+    appendMenu: user32.func(
+      'bool AppendMenuW(void *hMenu, uint32_t uFlags, uintptr_t uIDNewItem, str16 lpNewItem)'
+    ),
+    trackPopupMenu: user32.func(
+      'int __stdcall TrackPopupMenuEx(void *hMenu, uint32_t uFlags, int x, int y, intptr_t hwnd, void *lptpm)'
+    ),
+    destroyMenu: user32.func('bool DestroyMenu(void *hMenu)'),
+    setForegroundWindow: user32.func('bool __stdcall SetForegroundWindow(intptr_t hwnd)'),
+    postMessage: user32.func(
+      'bool __stdcall PostMessageW(intptr_t hwnd, uint32_t msg, uintptr_t wParam, intptr_t lParam)'
+    ),
+    getCursorPos: user32.func('bool __stdcall GetCursorPos(_Out_ POINT *pt)'),
+    POINT,
+  };
+  return user32MenuApi;
 }
 
-function showTrayMenu() {
-  if (!trayMenuWindow || trayMenuWindow.isDestroyed()) createTrayMenuWindow();
-  
-  const cursor = screen.getCursorScreenPoint();
-  const area = screen.getDisplayNearestPoint(cursor).workArea;
-  const x = Math.min(Math.max(cursor.x, area.x), area.x + area.width - TRAY_MENU_WIDTH);
-  
-  const menuHeight = TRAY_MENU_HEIGHT - TRAY_MENU_SHADOW;
-  const y = Math.min(Math.max(cursor.y - menuHeight, area.y), area.y + area.height - TRAY_MENU_HEIGHT);
-  trayMenuWindow.setBounds({ x, y, width: TRAY_MENU_WIDTH, height: TRAY_MENU_HEIGHT });
-  trayMenuWindow.webContents.send('tray-menu-shown');
-  trayMenuWindow.show();
-  trayMenuWindow.focus();
-}
-
-function hideTrayMenu() {
-  if (trayMenuWindow && !trayMenuWindow.isDestroyed()) trayMenuWindow.hide();
-}
-
-ipcMain.on('tray-menu-close', () => hideTrayMenu());
-ipcMain.on('tray-menu-select', (_event, action) => {
-  hideTrayMenu();
+function handleTrayAction(action) {
   switch (action) {
     case 'open':
       showMainWindow();
@@ -166,7 +145,38 @@ ipcMain.on('tray-menu-select', (_event, action) => {
     default:
       break;
   }
-});
+}
+
+function showTrayMenu() {
+  const api = getUser32MenuApi();
+  if (!api || !mainWindow || mainWindow.isDestroyed()) return;
+  const menu = api.createPopupMenu();
+  if (!menu) return;
+  try {
+    for (const item of TRAY_MENU_ITEMS) {
+      if (item.separator) api.appendMenu(menu, MF_SEPARATOR, 0, null);
+      else api.appendMenu(menu, MF_STRING | (item.isDefault ? MF_DEFAULT : 0), item.id, item.label);
+    }
+    const handle = mainWindow.getNativeWindowHandle();
+    const hwnd = handle.length >= 8 ? handle.readBigUInt64LE(0) : BigInt(handle.readUInt32LE(0));
+    const point = {};
+    api.getCursorPos(point);
+    api.setForegroundWindow(hwnd);
+    const command = api.trackPopupMenu(
+      menu,
+      TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
+      point.x,
+      point.y,
+      hwnd,
+      null
+    );
+    api.postMessage(hwnd, WM_NULL, 0, 0);
+    const item = TRAY_MENU_ITEMS.find((entry) => !entry.separator && entry.id === command);
+    if (item) handleTrayAction(item.action);
+  } finally {
+    api.destroyMenu(menu);
+  }
+}
 
 
 
@@ -252,7 +262,6 @@ ipcMain.on('voice-bar-result', (_event, text) => {
 function createTray() {
   tray = new Tray(path.join(__dirname, 'assets/cortana.ico'));
   tray.setToolTip('Cortana');
-  createTrayMenuWindow(); 
   tray.on('right-click', () => showTrayMenu());
   
   

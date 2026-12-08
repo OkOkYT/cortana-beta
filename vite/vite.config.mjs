@@ -7,7 +7,7 @@ const file = (name) => fileURLToPath(new URL(name, root));
 const DEV_CSP =
   "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data: https: http: blob:; media-src 'self' data: https: blob: mediastream:; " +
-  "connect-src 'self' https: http: ws: wss:";
+  "worker-src 'self' blob:; connect-src 'self' https: http: ws: wss:";
 
 export default defineConfig(({ command }) => ({
   base: './',
@@ -33,7 +33,6 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       input: {
         main: file('index.html'),
-        tray: file('tray/tray-menu.html'),
         voicebar: file('voice-bar/voice-bar.html'),
       },
     },

@@ -39,7 +39,6 @@ $required = @(
   'main.js', 'preload.js', 'renderer.js', 'index.html', 'styles.css',
   'account/auth.js', 'service/assistant.js', 'service/bing.js',
   'service/weather.js', 'service/open-app.js',
-  'tray/tray-menu.html', 'tray/tray-menu.js', 'tray/tray-preload.js',
   'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
   'wake-word.ps1', '.github/workflows/ci.yml'
 )

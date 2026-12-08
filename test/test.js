@@ -12,7 +12,6 @@ test('all app entry points exist', () => {
     'main.js', 'preload.js', 'renderer.js', 'index.html', 'styles.css',
     'account/auth.js', 'service/assistant.js', 'service/bing.js',
     'service/weather.js', 'service/open-app.js',
-    'tray/tray-menu.html', 'tray/tray-menu.js', 'tray/tray-preload.js',
     'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
     'vite/vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
     'azure/README.md', 'azure/app-registration.json', 'azure/manifest.json',
@@ -69,10 +68,16 @@ test('Gemini settings are used by the assistant', () => {
   assert.match(settings.baseUrl, /^https:\/\//);
 });
 
-test('Vite builds all three app pages', () => {
+test('Vite builds both app pages', () => {
   const config = read('vite/vite.config.mjs');
-  for (const page of ['index.html', 'tray/tray-menu.html', 'voice-bar/voice-bar.html']) {
+  for (const page of ['index.html', 'voice-bar/voice-bar.html']) {
     assert.ok(config.includes(page), `${page} is not a Vite input`);
   }
   assert.match(config, /outDir:\s*'dist'/);
+
+  const source = read('main.js');
+  assert.match(source, /TrackPopupMenuEx/);
+  assert.match(source, /AppendMenuW/);
+  assert.doesNotMatch(source, /tray-menu\.html/);
+  assert.ok(!fs.existsSync(path.join(root, 'tray')));
 });
