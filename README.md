@@ -3,6 +3,12 @@
   Cortana Beta
 </h1>
 
+<p align="center">
+  <a href="https://github.com/OkOkYT/cortana-beta/actions/workflows/ci.yml"><img src="https://github.com/OkOkYT/cortana-beta/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT">
+  <img src="https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=white" alt="Electron 41">
+</p>
+
 Cortana Beta is a Windows 10 desktop assistant. It connects to
 Microsoft and Bing services: sign-in through the Windows account picker, Microsoft To Do tasks,
 Outlook calendar events, Microsoft Graph mail sending, and Bing web, image, and news results.
