@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cortana-logo.png" alt="Cortana Beta logo" width="160">
+  <img src="assets/cortana-light.png" alt="Cortana Beta logo" width="160">
 </p>
 
 # Cortana Beta
