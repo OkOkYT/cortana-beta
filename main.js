@@ -26,6 +26,16 @@ try {
 
 const assistant = require('./service/assistant');
 
+const DEV_URL = process.env.CORTANA_DEV_URL ? process.env.CORTANA_DEV_URL.replace(/\/$/, '') : '';
+const RENDERER_ROOT = !DEV_URL && fs.existsSync(path.join(__dirname, 'dist', 'index.html'))
+  ? path.join(__dirname, 'dist')
+  : __dirname;
+
+function loadPage(win, ...parts) {
+  if (DEV_URL) return win.loadURL(`${DEV_URL}/${parts.join('/')}`);
+  return win.loadFile(path.join(RENDERER_ROOT, ...parts));
+}
+
 app.commandLine.appendSwitch(
   'disable-features',
   'WebAuthenticationUseNativeWinApi,WebAuthenticationConditionalUI'
@@ -108,7 +118,7 @@ function createTrayMenuWindow() {
     },
   });
   disableWindowAnimations(trayMenuWindow);
-  trayMenuWindow.loadFile(path.join(__dirname, 'tray', 'tray-menu.html'));
+  loadPage(trayMenuWindow, 'tray', 'tray-menu.html');
   trayMenuWindow.on('blur', () => trayMenuWindow?.hide());
   trayMenuWindow.on('closed', () => {
     trayMenuWindow = null;
@@ -194,7 +204,7 @@ function createVoiceBarWindow() {
     },
   });
   disableWindowAnimations(voiceBarWindow); 
-  voiceBarWindow.loadFile(path.join(__dirname, 'voice-bar', 'voice-bar.html'));
+  loadPage(voiceBarWindow, 'voice-bar', 'voice-bar.html');
   voiceBarWindow.on('closed', () => {
     voiceBarWindow = null;
   });
@@ -286,7 +296,7 @@ function createWindow() {
     },
   });
 
-  mainWindow.loadFile('index.html');
+  loadPage(mainWindow, 'index.html');
 
   const ses = mainWindow.webContents.session;
   ses.setPermissionRequestHandler((_contents, permission, callback) => {

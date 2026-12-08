@@ -1,11 +1,14 @@
 {
   "name": "cortana-beta",
   "version": "1.1911.21713.0",
-  "description": "Cortana Beta sign-in screen recreated with Electron",
+  "description": "Cortana is back not ended me i'm ask!",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --enable-logging"
+    "dev": "concurrently -k -n vite,electron -c cyan,green \"vite\" \"wait-on -t 60000 http://127.0.0.1:5173 && cross-env CORTANA_DEV_URL=http://127.0.0.1:5173 electron . --enable-logging\"",
+    "test": "node --test test",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "keywords": [
     "cortana",
@@ -14,7 +17,13 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^41.0.0"
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^41.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wait-on": "^9.5.1"
   },
   "allowScripts": {
     "electron@41.10.7": true

@@ -38,7 +38,17 @@ npm install
 npm start
 ```
 
-`npm run dev` starts the app with Chromium logging enabled.
+`npm run dev` starts the Vite dev server on `http://127.0.0.1:5173` and then opens Electron
+against it, with Chromium logging enabled and hot reload active. `npm run build` produces the
+renderer pages in `dist/`, which `npm start` loads when present.
+
+Other commands:
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Entry-point, script, syntax, secret and Vite config checks |
+| `npm run typecheck` | TypeScript checks of the IPC preload scripts and tests |
+| `npm run build` | Vite production build of the three app pages |
 
 Create a gitignored `config.local.json` in the project root with your Gemini key:
 
@@ -67,7 +77,9 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 | `tray/` | Classic tray menu page and preload |
 | `voice-bar/` | Compact "Hey Cortana" voice bar |
 | `assets/` | Icons and service logos |
-| `.github/workflows/ci.yml` | Syntax checks and entry-point verification |
+| `.github/workflows/ci.yml` | Tests, typecheck, build and entry-point verification |
+| `vite.config.mjs`, `tsconfig.json` | Vite build/dev server and TypeScript check config |
+| `test/` | `npm test` checks |
 | `reports/` | Diagnostic report collector |
 
 ## Known issues
