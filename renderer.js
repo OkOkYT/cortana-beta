@@ -323,6 +323,7 @@ privacyAccept?.addEventListener('click', () => {
 
 privacyDecline?.addEventListener('click', async () => {
   hidePrivacyScreen();
+  startupSignedIn = false;
   if (window.electronAPI) await window.electronAPI.msSignOut();
   await refreshAccount();
 });
@@ -402,8 +403,9 @@ function updateView() {
 async function refreshAccount() {
   account = window.electronAPI ? await window.electronAPI.getSignedInAccount() : null;
   renderAuth();
-  const accepted = isPrivacyAccepted();
+  const accepted = isPrivacyAccepted() || startupSignedIn;
   if (account && !accepted) showPrivacyScreen();
+  else hidePrivacyScreen();
   updateView();
 }
 
@@ -1472,14 +1474,17 @@ async function sendChatMessage(overrideText, options = {}) {
       chatLog.appendChild(shown);
       scrollChatToBottom();
     } else if (!emailCard) {
-      await assistantSay(FALLBACK_REPLY, shouldSpeak);
+      await assistantSay(result.error ? `Sorry, that didn't work: ${result.error}` : FALLBACK_REPLY, shouldSpeak);
     }
     if (emailCard) await startEmail(emailCard.data, shouldSpeak);
   } catch (err) {
     const assistant = document.createElement('div');
     assistant.className = 'chat-bubble assistant';
     chatLog.appendChild(assistant);
-    const message = FALLBACK_REPLY;
+    const detail = err && err.message
+      ? err.message.replace(/^Error invoking remote method '[^']+':\s*(Error:\s*)?/, '')
+      : '';
+    const message = detail ? `Sorry, that didn't work: ${detail}` : FALLBACK_REPLY;
     if (shouldSpeak) speakReply(message);
     await typeAssistantText(assistant, message);
   }
@@ -1798,4 +1803,11 @@ if (splash) {
 }
 
 
-refreshAccount();
+(async () => {
+  try {
+    startupSignedIn = Boolean(window.electronAPI && (await window.electronAPI.isSignedIn()));
+  } catch (_) {
+    startupSignedIn = false;
+  }
+  await refreshAccount();
+})();

@@ -16,12 +16,18 @@ const auth = require('./account/auth');
 
 
 
-try {
-  const localConfig = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.local.json'), 'utf8'));
-  for (const [key, value] of Object.entries(localConfig)) {
-    if (typeof value === 'string' && process.env[key] === undefined) process.env[key] = value;
+const localSettings = {};
+for (const configFile of [
+  path.join(__dirname, 'config.local.json'),
+  path.join(app.getPath('userData'), 'config.local.json'),
+]) {
+  try {
+    Object.assign(localSettings, JSON.parse(fs.readFileSync(configFile, 'utf8')));
+  } catch (_) {
   }
-} catch (_) {
+}
+for (const [key, value] of Object.entries(localSettings)) {
+  if (typeof value === 'string' && process.env[key] === undefined) process.env[key] = value;
 }
 
 const assistant = require('./service/assistant');

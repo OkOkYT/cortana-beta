@@ -28,10 +28,16 @@ export default defineConfig(({ command }) => ({
         ]
       : [
           {
-            name: 'copy-classic-scripts',
+            name: 'copy-static-files',
             generateBundle() {
               for (const name of ['renderer.js', 'voice-bar/voice-bar.js']) {
                 this.emitFile({ type: 'asset', fileName: name, source: fs.readFileSync(file(name), 'utf8') });
+              }
+              const assetsDir = file('assets');
+              for (const name of fs.readdirSync(assetsDir)) {
+                const full = `${assetsDir}/${name}`;
+                if (!fs.statSync(full).isFile()) continue;
+                this.emitFile({ type: 'asset', fileName: `assets/${name}`, source: fs.readFileSync(full) });
               }
             },
           },

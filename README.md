@@ -73,6 +73,7 @@ Create a gitignored `config.local.json` in the project root with your Gemini key
 ```
 
 The app loads it at startup; a system environment variable with the same name also works.
+For an installed copy, put the same file in `%APPDATA%\cortana-beta\config.local.json` instead.
 
 The MSAL broker is imported directly from `@azure/msal-node-extensions` because the package's
 main entry loads `keytar`, whose native add-on is not built for this Electron setup.
