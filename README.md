@@ -79,7 +79,8 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 | `voice-bar/` | Compact "Hey Cortana" voice bar |
 | `assets/` | Icons and service logos |
 | `.github/workflows/ci.yml` | Tests, typecheck, build and entry-point verification |
-| `vite.config.mjs`, `tsconfig.json` | Vite build/dev server and TypeScript check config |
+| `vite/` | Vite build and dev server config |
+| `tsconfig.json` | TypeScript check config |
 | `test/` | `npm test` checks |
 | `reports/` | Diagnostic report collector |
 

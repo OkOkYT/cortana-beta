@@ -14,7 +14,7 @@ test('all app entry points exist', () => {
     'service/weather.js', 'service/open-app.js',
     'tray/tray-menu.html', 'tray/tray-menu.js', 'tray/tray-preload.js',
     'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
-    'vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
+    'vite/vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
     'azure/README.md', 'azure/app-registration.json', 'azure/manifest.json',
   ];
   for (const file of required) {
@@ -58,7 +58,7 @@ test('Azure registration matches the app client ID', () => {
 });
 
 test('Vite builds all three app pages', () => {
-  const config = read('vite.config.mjs');
+  const config = read('vite/vite.config.mjs');
   for (const page of ['index.html', 'tray/tray-menu.html', 'voice-bar/voice-bar.html']) {
     assert.ok(config.includes(page), `${page} is not a Vite input`);
   }

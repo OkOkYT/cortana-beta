@@ -5,9 +5,9 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "concurrently -k -n vite,electron -c cyan,green \"vite\" \"wait-on -t 60000 http://127.0.0.1:5173 && cross-env CORTANA_DEV_URL=http://127.0.0.1:5173 electron . --enable-logging\"",
+    "dev": "concurrently -k -n vite,electron -c cyan,green \"vite --config vite/vite.config.mjs\" \"wait-on -t 60000 http://127.0.0.1:5173 && cross-env CORTANA_DEV_URL=http://127.0.0.1:5173 electron . --enable-logging\"",
     "test": "node --test test",
-    "build": "vite build",
+    "build": "vite build --config vite/vite.config.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "keywords": [

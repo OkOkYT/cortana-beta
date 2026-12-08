@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
-const file = (name) => fileURLToPath(new URL(name, import.meta.url));
+const root = new URL('../', import.meta.url);
+const file = (name) => fileURLToPath(new URL(name, root));
 
 const DEV_CSP =
   "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
