@@ -7,6 +7,7 @@
   <a href="https://github.com/OkOkYT/cortana-beta/actions/workflows/ci.yml"><img src="https://github.com/OkOkYT/cortana-beta/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT">
   <img src="https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=white" alt="Electron 41">
+  <a href="https://github.com/OkOkYT/cortana-beta/issues/new"><img src="https://img.shields.io/badge/Report%20an%20issue-grey?logo=github" alt="Report an issue"></a>
 </p>
 
 Cortana Beta is a Windows 10 assistant. It connects to
