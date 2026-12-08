@@ -40,6 +40,7 @@ $required = @(
   'account/auth.js', 'service/assistant.js', 'service/bing.js',
   'service/weather.js', 'service/open-app.js',
   'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
+  'win32/tray-menu.js', 'win32/window.js',
   'wake-word.ps1', '.github/workflows/ci.yml'
 )
 foreach ($file in $required) {

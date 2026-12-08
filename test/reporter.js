@@ -1,4 +1,3 @@
-// Plain-text test reporter: [OK] / [FAIL] instead of the default symbols.
 module.exports = async function* (source) {
   let passed = 0;
   let failed = 0;

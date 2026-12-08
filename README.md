@@ -86,6 +86,7 @@ main entry loads `keytar`, whose native add-on is not built for this Electron se
 | `service/weather.js` | Current weather from wttr.in |
 | `service/open-app.js` | Opening Windows apps, sites and URIs |
 | `voice-bar/` | Compact "Hey Cortana" voice bar |
+| `win32/` | Native Windows calls: tray popup menu and window animation control |
 | `assets/` | Icons and service logos |
 | `.github/workflows/ci.yml` | Tests, typecheck, build and entry-point verification |
 | `vite/` | Vite build and dev server config |

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
@@ -16,7 +17,6 @@ export default defineConfig(({ command }) => ({
     command === 'serve'
       ? [
           {
-            // The built pages keep their strict CSP; only the dev server needs the Vite client.
             name: 'dev-csp',
             transformIndexHtml(html) {
               return html.replace(
@@ -26,7 +26,16 @@ export default defineConfig(({ command }) => ({
             },
           },
         ]
-      : [],
+      : [
+          {
+            name: 'copy-classic-scripts',
+            generateBundle() {
+              for (const name of ['renderer.js', 'voice-bar/voice-bar.js']) {
+                this.emitFile({ type: 'asset', fileName: name, source: fs.readFileSync(file(name), 'utf8') });
+              }
+            },
+          },
+        ],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
