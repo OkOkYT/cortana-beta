@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+    </style>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; media-src 'self' data: https:; connect-src 'self' https:"
+    />
+    <title>Cortana Beta</title>
+    <link rel="icon" href="assets/cortana.ico" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="splash" id="splash" aria-hidden="true"></div>
+    <div class="window splashing">
+      <header class="titlebar">
+        <button class="titlebar-back" id="titlebar-back" type="button" aria-label="Back">
+          <span class="titlebar-back-glyph" aria-hidden="true">&#xE72B;</span>
+        </button>
+        <span class="titlebar-title">Cortana Beta</span>
+        <div class="window-controls">
+          <button class="win-btn minimize" type="button" aria-label="Minimize" data-tooltip="Minimize">
+            <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+              <path d="M0.5 5h9" />
+            </svg>
+          </button>
+          <button class="win-btn maximize" type="button" aria-label="Maximize" data-tooltip="Maximize">
+            <svg class="icon-maximize" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+              <path d="M0.5 0.5h9v9h-9z" />
+            </svg>
+            <svg class="icon-restore" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+              <path d="M2.5 0.5h7v7M0.5 2.5h7v7h-7z" />
+            </svg>
+          </button>
+          <button class="win-btn close tooltip-right" type="button" aria-label="Close" data-tooltip="Close">
+            <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+              <path d="m0.5 0.5 9 9M9.5 0.5l-9 9" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="more-root">
+        <button
+          class="more tooltip-left"
+          id="more-button"
+          aria-label="More options"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="more-menu"
+          data-tooltip="More options"
+        >
+          <span class="more-glyph" aria-hidden="true">&#xE712;</span>
+        </button>
+
+        <div class="more-menu" id="more-menu" role="menu" aria-label="More options" hidden>
+          <button class="more-menu-item" id="menu-sign-in" role="menuitem">
+            <span class="more-menu-glyph" aria-hidden="true">&#xE77B;</span>
+            <span>Sign in</span>
+          </button>
+          <button class="more-menu-item" id="menu-sign-out" role="menuitem" hidden>
+            <span class="more-menu-glyph" aria-hidden="true">&#xE77B;</span>
+            <span>Sign out</span>
+          </button>
+          <button class="more-menu-item" id="menu-settings" role="menuitem">
+            <span class="more-menu-glyph" aria-hidden="true">&#xE713;</span>
+            <span>Settings</span>
+          </button>
+          <button class="more-menu-item" id="menu-about" role="menuitem">
+            <span class="more-menu-glyph" aria-hidden="true">&#xE946;</span>
+            <span>About</span>
+          </button>
+        </div>
+      </div>
+
+      <main class="content">
+        <picture class="cortana-ring">
+          <source srcset="assets/cortana-light.png" media="(prefers-color-scheme: light)" />
+          <img src="assets/cortana-logo.png" alt="" aria-hidden="true" />
+        </picture>
+
+        <div class="beta-badge">BETA</div>
+        <h1>Sign in to Cortana</h1>
+
+        <picture class="art" aria-hidden="true">
+          <source srcset="assets/cortana-banner-light.png" media="(prefers-color-scheme: light)" />
+          <img src="assets/cortana-dark.png" alt="" />
+        </picture>
+
+        <div class="signin-area">
+          <button class="sign-in" id="sign-in">
+            <span class="sign-in-spinner" aria-hidden="true">
+              <img src="assets/windows-spinner.gif" alt="" />
+            </span>
+            <span class="sign-in-label">Sign in</span>
+          </button>
+
+          <dialog
+            class="flyout"
+            id="error-flyout"
+            role="alertdialog"
+            aria-labelledby="error-flyout-title"
+            aria-describedby="error-flyout-message"
+          >
+            <div class="flyout-header">
+              <span class="flyout-title" id="error-flyout-title">Error</span>
+            </div>
+            <div class="flyout-body" id="error-flyout-message"></div>
+            <div class="flyout-footer">
+              <button class="flyout-btn" id="error-flyout-ok">OK</button>
+            </div>
+          </dialog>
+
+          <dialog
+            class="flyout confirm-flyout"
+            id="signout-dialog"
+            role="alertdialog"
+            aria-labelledby="signout-title"
+            aria-describedby="signout-message"
+          >
+            <div class="flyout-header">
+              <span class="flyout-title" id="signout-title">Sign out?</span>
+            </div>
+            <div class="flyout-body" id="signout-message">
+              You'll need to sign in again to use Cortana.
+            </div>
+            <div class="flyout-footer">
+              <button class="flyout-btn" id="signout-confirm">Sign out</button>
+              <button class="flyout-btn" id="signout-cancel">Cancel</button>
+            </div>
+          </dialog>
+        </div>
+
+        <footer class="footer">
+          <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+          <p class="hint">For the best experience, use your work or school account</p>
+          <p>
+            When you're signed in, Cortana learns from certain data about you, such as your
+            searches, calendar, contacts, and location.
+          </p>
+          <a id="privacy-link" href="#">Microsoft Privacy Statement</a>
+        </footer>
+      </main>
+
+      <main class="chat-screen" id="chat-screen" hidden>
+        <div class="chat-inner">
+          <div class="chat-head">
+            <picture class="cortana-ring chat-ring">
+              <source srcset="assets/cortana-light.png" media="(prefers-color-scheme: light)" />
+              <img src="assets/cortana-logo.png" alt="" aria-hidden="true" />
+            </picture>
+          </div>
+
+          <div class="chat-log"></div>
+
+          <div class="ask-area">
+            <input
+              class="ask-input"
+              id="ask-input"
+              type="text"
+              placeholder="Ask Cortana"
+              aria-label="Ask Cortana"
+              autocomplete="off"
+            />
+            <button
+              class="ask-clear tooltip-top"
+              id="ask-clear"
+              type="button"
+              aria-label="Clear text"
+              data-tooltip="Clear text"
+              hidden
+            >
+              <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                <path d="m1 1 8 8M9 1 1 9" />
+              </svg>
+            </button>
+            <button class="ask-mic tooltip-top tooltip-right" id="ask-mic" type="button" aria-label="Voice input" data-tooltip="Voice input">
+              <span class="ask-mic-glyph" aria-hidden="true">&#xE720;</span>
+            </button>
+            <button
+              class="ask-send tooltip-top tooltip-right"
+              id="ask-send"
+              type="button"
+              aria-label="Send"
+              data-tooltip="Send"
+              hidden
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M1.8 2.2 14.4 8 1.8 13.8 3.6 8zM3.6 8h5.2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <section
+        class="privacy-screen"
+        id="privacy-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="privacy-title"
+        hidden
+      >
+        <div class="privacy-body">
+          <picture class="cortana-ring privacy-ring">
+            <source srcset="assets/cortana-light.png" media="(prefers-color-scheme: light)" />
+            <img src="assets/cortana-logo.png" alt="" />
+          </picture>
+
+          <h2 id="privacy-title">Let Cortana help you<br />get things done</h2>
+
+          <picture class="art privacy-art" aria-hidden="true">
+            <source srcset="assets/cortana-banner-light.png" media="(prefers-color-scheme: light)" />
+            <img src="assets/cortana-dark.png" alt="" />
+          </picture>
+
+          <p class="privacy-lead">
+            To do this, Cortana needs access to some of your personal information
+          </p>
+
+          <div class="privacy-spacer"></div>
+
+          <div class="privacy-detail">
+            <p>
+              Cortana works best when you allow the use of data from your device and from
+              Microsoft services, as well as from third-party services and skills. Microsoft
+              collects and uses information including your location and location history,
+              contacts, details, content and communication history from Microsoft services,
+              messages, and apps.
+            </p>
+            <button class="privacy-learn" id="privacy-learn">Learn more</button>
+          </div>
+
+          <div class="privacy-actions">
+            <button class="privacy-accept" id="privacy-accept">Accept and continue</button>
+            <button class="privacy-decline" id="privacy-decline">Decline and sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="about-screen"
+        id="about-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-label="About this app"
+        hidden
+      >
+        <div class="about-body">
+          <div class="about-app">
+            <div class="about-meta">
+              <div class="about-name-row">
+                <span class="about-name">Cortana</span>
+                <span class="about-beta">BETA</span>
+              </div>
+              <div class="about-version">Version: <span id="about-version">1.1911.21713.0</span></div>
+            </div>
+          </div>
+
+          <hr class="about-divider" />
+        </div>
+
+        <footer class="about-links">
+          <a href="#" id="about-license">Microsoft Software License Terms</a>
+          <a href="#" id="about-privacy">Microsoft Privacy Statement</a>
+          <a href="#" id="about-services">Microsoft Services Agreement</a>
+        </footer>
+      </section>
+
+      <section
+        class="settings-screen"
+        id="settings-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        hidden
+      >
+        <div class="settings-body">
+          <h2 class="settings-title" id="settings-title">Talk to Cortana</h2>
+          <p class="settings-text">
+            To talk to Cortana, select the Cortana icon on the taskbar or use the keyboard shortcut.
+          </p>
+
+          <div class="settings-group">
+            <div class="settings-label" id="wake-word-label">Wake word</div>
+            <p class="settings-text">Cortana starts listening when you say "Hey Cortana"</p>
+            <label class="toggle">
+              <input type="checkbox" id="wake-word-toggle" role="switch" aria-labelledby="wake-word-label" />
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-state" id="wake-word-state">Off</span>
+            </label>
+          </div>
+          <div class="settings-note" role="note">
+            Windows speech recognition listens for "Hey Cortana" on this PC. Nothing you say is sent
+            anywhere until Cortana starts listening.
+          </div>
+
+          <hr class="settings-divider" />
+
+          <h3 class="settings-heading" id="shortcut-heading">Keyboard shortcut preference</h3>
+          <p class="settings-text">
+            Choose how you want to talk to Cortana when you select the Windows logo key + C
+          </p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="shortcut-heading">
+            <label class="settings-option">
+              <input type="radio" name="shortcut-mode" value="type" />
+              <span class="settings-option-text">
+                <span class="settings-option-title">Type</span>
+                <span class="settings-option-desc">Use the keyboard shortcut to type to Cortana right away.</span>
+              </span>
+            </label>
+            <label class="settings-option">
+              <input type="radio" name="shortcut-mode" value="talk" />
+              <span class="settings-option-text">
+                <span class="settings-option-title">Talk or type</span>
+                <span class="settings-option-desc">
+                  Use the keyboard shortcut to talk or type to Cortana right away. Cortana stops listening
+                  when you start typing.
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

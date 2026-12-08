@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Check app files
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem -Path . -Recurse -File -Filter '*.js' |
+            Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' })
+          foreach ($file in $files) {
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Write-Host "Checked $($files.Count) JavaScript files."
+
+      - name: Verify app entry points
+        shell: pwsh
+        run: |
+          $required = @(
+            'main.js', 'preload.js', 'renderer.js', 'index.html', 'styles.css',
+            'account/auth.js', 'service/assistant.js', 'service/bing.js',
+            'service/weather.js', 'service/open-app.js',
+            'tray/tray-menu.html', 'tray/tray-menu.js', 'tray/tray-preload.js',
+            'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js'
+          )
+          $missing = @($required | Where-Object { -not (Test-Path $_) })
+          if ($missing.Count) {
+            Write-Error "Missing app files: $($missing -join ', ')"
+            exit 1
+          }
+          Write-Host "All $($required.Count) app files are present."
