@@ -16,6 +16,7 @@ test('all app entry points exist', () => {
     'voice-bar/voice-bar.html', 'voice-bar/voice-bar.js', 'voice-bar/voice-bar-preload.js',
     'vite/vite.config.mjs', 'tsconfig.json', '.github/workflows/ci.yml',
     'azure/README.md', 'azure/app-registration.json', 'azure/manifest.json',
+    'LICENSE',
     '.gemini/settings.json', '.gemini/README.md',
   ];
   for (const file of required) {

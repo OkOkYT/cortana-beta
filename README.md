@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=white" alt="Electron 41">
 </p>
 
-Cortana Beta is a Windows 10 desktop assistant. It connects to
+Cortana Beta is a Windows 10 assistant. It connects to
 Microsoft and Bing services: sign-in through the Windows account picker, Microsoft To Do tasks,
 Outlook calendar events, Microsoft Graph mail sending, and Bing web, image, and news results.
 A Gemini tool-calling assistant decides which of these services to use for each request.
