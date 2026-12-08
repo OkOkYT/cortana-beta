@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cortana-logo.png" alt="Cortana Beta logo" width="160">
+</p>
+
 # Cortana Beta
 
 Cortana Beta is a Windows 10 desktop assistant. It connects to
